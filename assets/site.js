@@ -30,8 +30,13 @@
     </nav>
     <button class="burger" aria-label="Meniu"><span></span><span></span></button>
   </header>
-  <div class="mmenu" aria-hidden="true">
-    <div>
+  <div class="mmenu-backdrop"></div>
+  <aside class="mmenu" aria-label="Meniu mobil">
+    <div class="mmenu__head">
+      <a href="index.html" class="brand" data-link><span class="brand__mark"></span>Profinex</a>
+      <button class="mmenu__close" aria-label="Închide meniul"></button>
+    </div>
+    <div class="mmenu__nav">
       <div class="mmenu__group"><a class="mmenu__title" href="index.html" data-link>Acasă</a></div>
       ${NAV.map(n => `
       <div class="mmenu__group">
@@ -41,7 +46,7 @@
       <div class="mmenu__group"><a class="mmenu__title" href="#contact">Contact</a></div>
     </div>
     <div class="mmenu__foot">${EMAIL}</div>
-  </div>`;
+  </aside>`;
 
   const footer = `
   <section class="cta" id="contact">
@@ -156,7 +161,12 @@
     lastY = y;
   }, { passive: true });
 
+  const closeMenu = () => document.body.classList.remove("menu-open");
   document.querySelector(".burger").addEventListener("click", () => document.body.classList.toggle("menu-open"));
+  document.querySelector(".mmenu__close").addEventListener("click", closeMenu);
+  document.querySelector(".mmenu-backdrop").addEventListener("click", closeMenu);
+  addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
+  matchMedia("(min-width: 961px)").addEventListener("change", e => { if (e.matches) closeMenu(); });
   document.querySelectorAll('.mmenu a[href^="#"], .nav a[href^="#"]').forEach(a => a.addEventListener("click", () => document.body.classList.remove("menu-open")));
 
   /* ---------- cursor (no hover state) ---------- */
@@ -255,6 +265,7 @@
   }
 
   /* card spotlight + tilt */
+  document.querySelectorAll(".card__ic svg *").forEach(el => el.setAttribute("pathLength", "1"));
   document.querySelectorAll(".card").forEach(c => {
     c.addEventListener("mousemove", e => {
       const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
